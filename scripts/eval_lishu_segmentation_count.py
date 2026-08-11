@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare segmented box counts with transcription character counts."""
+"""Compare predicted YOLO box counts with transcription character counts."""
 
 from __future__ import annotations
 
@@ -9,22 +9,7 @@ import json
 import math
 import re
 import statistics
-import sys
 from pathlib import Path
-
-import numpy as np
-from PIL import Image
-
-REPO_ROOT = Path(__file__).resolve().parents[1]
-if str(REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(REPO_ROOT))
-
-from scripts.predict_lishu_page import (  # noqa: E402
-    build_foreground_mask,
-    detect_ink,
-    segment_boxes,
-    sort_boxes,
-)
 
 
 CJK_RE = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff]")
@@ -32,41 +17,11 @@ CJK_RE = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff]")
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--manifest", default="Sources/lishu_full_dataset/image_text.csv")
-    parser.add_argument("--image-root", default="Sources/lishu_full_dataset")
-    parser.add_argument("--output-csv", default="runs/segmentation_count_eval/count_eval.csv")
-    parser.add_argument("--output-json", default="runs/segmentation_count_eval/count_eval_summary.json")
+    parser.add_argument("--predictions", default="runs/detect_experiments/yolo26s_lishu_count_eval_local/predictions.jsonl")
+    parser.add_argument("--output-csv", default="runs/detect_experiments/yolo26s_lishu_count_eval_local/count_eval.csv")
+    parser.add_argument("--output-json", default="runs/detect_experiments/yolo26s_lishu_count_eval_local/count_eval_summary.json")
     parser.add_argument("--count-mode", choices=["cjk", "nonspace"], default="cjk")
-    parser.add_argument("--include-empty", action="store_true")
-    parser.add_argument("--min-text-count", type=int, default=1)
-    parser.add_argument("--max-rows", type=int, default=None)
-    parser.add_argument("--work-id", default=None)
-    parser.add_argument(
-        "--layout",
-        choices=["vertical-rl", "vertical-lr", "horizontal-lr", "horizontal-rl"],
-        default="vertical-rl",
-    )
-    parser.add_argument("--ink", choices=["auto", "dark", "light"], default="auto")
-    parser.add_argument("--threshold", type=int, default=128)
-    parser.add_argument(
-        "--segmenter",
-        choices=["auto", "components", "projection", "hybrid"],
-        default="hybrid",
-    )
-    parser.add_argument("--min-box-size", type=int, default=24)
-    parser.add_argument("--min-box-area", type=int, default=900)
-    parser.add_argument("--min-density", type=float, default=0.015)
-    parser.add_argument("--close-kernel", type=int, default=7)
-    parser.add_argument("--dilate-kernel", type=int, default=21)
-    parser.add_argument("--merge-margin", type=int, default=16)
-    parser.add_argument("--crop-pad", type=int, default=14)
-    parser.add_argument("--group-tolerance", type=float, default=0.65)
-    parser.add_argument("--projection-primary-percentile", type=float, default=65.0)
-    parser.add_argument("--projection-secondary-percentile", type=float, default=60.0)
-    parser.add_argument("--projection-min-groups", type=int, default=2)
-    parser.add_argument("--projection-fallback-below", type=int, default=4)
-    parser.add_argument("--max-boxes", type=int, default=None)
-    parser.add_argument("--progress-every", type=int, default=25)
+    parser.add_argument("--min-confidence", type=float, default=None)
     return parser.parse_args()
 
 
@@ -76,99 +31,79 @@ def count_text(text: str, mode: str) -> int:
     return len(re.sub(r"\s+", "", text or ""))
 
 
-def read_manifest(path: Path) -> list[dict[str, str]]:
-    with path.open("r", encoding="utf-8-sig", newline="") as handle:
-        return list(csv.DictReader(handle))
+def read_predictions(path: Path) -> list[dict]:
+    records = []
+    with path.open("r", encoding="utf-8") as handle:
+        for line_number, raw_line in enumerate(handle, start=1):
+            line = raw_line.strip()
+            if not line:
+                continue
+            try:
+                records.append(json.loads(line))
+            except json.JSONDecodeError as exc:
+                raise ValueError(f"Invalid JSONL at {path}:{line_number}") from exc
+    return records
 
 
-def segment_image(path: Path, args: argparse.Namespace) -> tuple[int, int, str, str]:
-    gray = np.asarray(Image.open(path).convert("L"), dtype=np.uint8)
-    ink = detect_ink(gray, args.ink)
-    mask = build_foreground_mask(gray, ink, args.threshold)
-    boxes, segmenter_used = segment_boxes(
-        mask,
-        layout=args.layout,
-        segmenter=args.segmenter,
-        min_box_size=args.min_box_size,
-        min_box_area=args.min_box_area,
-        min_density=args.min_density,
-        close_kernel=args.close_kernel,
-        dilate_kernel=args.dilate_kernel,
-        merge_margin=args.merge_margin,
-        crop_pad=args.crop_pad,
-        projection_primary_percentile=args.projection_primary_percentile,
-        projection_secondary_percentile=args.projection_secondary_percentile,
-        projection_min_groups=args.projection_min_groups,
-        projection_fallback_below=args.projection_fallback_below,
-        max_boxes=args.max_boxes,
-    )
-    groups = sort_boxes(boxes, args.layout, args.group_tolerance)
-    return sum(len(group) for group in groups), len(groups), segmenter_used, ink
+def count_boxes(record: dict, min_confidence: float | None) -> int:
+    boxes = record.get("boxes") or []
+    if min_confidence is None:
+        return len(boxes)
+    return sum(1 for box in boxes if float(box.get("confidence", 0.0)) >= min_confidence)
 
 
 def evaluate(args: argparse.Namespace) -> tuple[list[dict], dict]:
-    manifest_path = Path(args.manifest)
-    image_root = Path(args.image_root)
-    rows = read_manifest(manifest_path)
-    if args.work_id:
-        rows = [row for row in rows if row.get("work_id") == args.work_id]
+    predictions_path = Path(args.predictions)
+    prediction_rows = read_predictions(predictions_path)
 
     records: list[dict] = []
-    processed = 0
-    for row_index, row in enumerate(rows, start=1):
-        text = row.get("text", "")
-        text_count = count_text(text, args.count_mode)
-        if not args.include_empty and text_count < args.min_text_count:
-            continue
-        if args.max_rows is not None and processed >= args.max_rows:
-            break
-
-        processed += 1
-        image_path = image_root / row.get("image_path", "")
+    for prediction in prediction_rows:
+        text_count = count_text(prediction.get("text", ""), args.count_mode)
         base = {
-            "row_index": row_index,
-            "image_path": row.get("image_path", ""),
-            "work_id": row.get("work_id", ""),
-            "work_name": row.get("work_name", ""),
-            "pdf_page": row.get("pdf_page", ""),
+            "row_index": prediction.get("row_index", ""),
+            "status": prediction.get("status", "error"),
+            "image_path": prediction.get("image_path", ""),
+            "source_image_path": prediction.get("source_image_path", prediction.get("image_path", "")),
+            "work_id": prediction.get("work_id", ""),
+            "work_name": prediction.get("work_name", ""),
+            "pdf_page": prediction.get("pdf_page", ""),
             "text_count": text_count,
-            "text": text,
+            "text": prediction.get("text", ""),
         }
 
-        try:
-            box_count, group_count, segmenter_used, ink = segment_image(image_path, args)
-            signed_error = box_count - text_count
-            abs_error = abs(signed_error)
-            abs_pct_error = abs_error / text_count if text_count else None
-            record = {
+        if prediction.get("status") != "ok":
+            records.append(
+                {
+                    **base,
+                    "box_count": "",
+                    "group_count": "",
+                    "signed_error": "",
+                    "abs_error": "",
+                    "abs_pct_error": "",
+                    "segmenter": "yolo",
+                    "ink": "",
+                    "error": prediction.get("error", "prediction failed"),
+                }
+            )
+            continue
+
+        box_count = count_boxes(prediction, args.min_confidence)
+        signed_error = box_count - text_count
+        abs_error = abs(signed_error)
+        abs_pct_error = abs_error / text_count if text_count else None
+        records.append(
+            {
                 **base,
-                "status": "ok",
                 "box_count": box_count,
-                "group_count": group_count,
+                "group_count": 0,
                 "signed_error": signed_error,
                 "abs_error": abs_error,
                 "abs_pct_error": abs_pct_error,
-                "segmenter": segmenter_used,
-                "ink": ink,
+                "segmenter": "yolo",
+                "ink": "",
                 "error": "",
             }
-        except Exception as exc:  # noqa: BLE001
-            record = {
-                **base,
-                "status": "error",
-                "box_count": "",
-                "group_count": "",
-                "signed_error": "",
-                "abs_error": "",
-                "abs_pct_error": "",
-                "segmenter": "",
-                "ink": "",
-                "error": str(exc),
-            }
-        records.append(record)
-
-        if args.progress_every > 0 and processed % args.progress_every == 0:
-            print(f"processed={processed}", flush=True)
+        )
 
     summary = summarize(records, args)
     return records, summary
@@ -204,11 +139,10 @@ def summarize(records: list[dict], args: argparse.Namespace) -> dict:
     )[:10]
 
     return {
-        "manifest": args.manifest,
-        "image_root": args.image_root,
-        "layout": args.layout,
-        "segmenter": args.segmenter,
+        "predictions": args.predictions,
+        "segmenter": "yolo",
         "count_mode": args.count_mode,
+        "min_confidence": args.min_confidence,
         "rows_total": len(records),
         "rows_ok": len(ok_records),
         "rows_error": len(records) - len(ok_records),
@@ -249,6 +183,7 @@ def write_outputs(records: list[dict], summary: dict, args: argparse.Namespace) 
             "row_index",
             "status",
             "image_path",
+            "source_image_path",
             "work_id",
             "work_name",
             "pdf_page",

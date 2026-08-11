@@ -20,8 +20,6 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from scripts.predict_lishu_page import build_foreground_mask, detect_ink  # noqa: E402
-
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
@@ -51,9 +49,21 @@ def pct(count: int, total: int) -> float | None:
     return count / total if total else None
 
 
+def detect_ink(gray: np.ndarray, mode: str, threshold: int) -> str:
+    if mode in {"dark", "light"}:
+        return mode
+    return "light" if float(gray.mean()) < threshold else "dark"
+
+
+def build_foreground_mask(gray: np.ndarray, ink: str, threshold: int) -> np.ndarray:
+    if ink == "light":
+        return (gray >= threshold).astype(np.uint8)
+    return (gray <= threshold).astype(np.uint8)
+
+
 def quality_metrics(image_path: Path, threshold: int, component_min_area: int) -> dict[str, float | str]:
     gray = np.asarray(Image.open(image_path).convert("L"), dtype=np.uint8)
-    ink = detect_ink(gray, "auto")
+    ink = detect_ink(gray, "auto", threshold)
     mask = build_foreground_mask(gray, ink, threshold)
     foreground_pixels = int(mask.sum())
     total_pixels = int(mask.size)
@@ -121,6 +131,7 @@ def summarize_work(work_rows: list[dict[str, str]], image_root: Path, args: argp
         "exact_count": exact,
         "over_rate": pct(over, rows),
         "under_rate": pct(under, rows),
+        "yolo_rows": segmenters.get("yolo", 0),
         "hybrid_rows": segmenters.get("hybrid", 0),
         "components_rows": segmenters.get("components", 0),
         "projection_rows": segmenters.get("projection", 0),
@@ -203,6 +214,7 @@ def write_csv(path: Path, rows: list[dict]) -> None:
         "exact_count",
         "over_rate",
         "under_rate",
+        "yolo_rows",
         "hybrid_rows",
         "components_rows",
         "projection_rows",
