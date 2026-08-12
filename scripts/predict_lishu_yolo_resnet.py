@@ -231,7 +231,7 @@ def preprocess_character(image: Image.Image, image_size: int, channels: int) -> 
 
 
 def load_classifier(path: Path, device: torch.device) -> ClassifierBundle:
-    from scripts.train_calligraphy_baseline import (
+    from service.modeling import (
         build_model_for_checkpoint,
         get_int_arg,
     )

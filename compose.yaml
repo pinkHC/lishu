@@ -1,0 +1,6 @@
+services:
+  api:
+    build: .
+    image: lishu-ocr:latest
+    ports:
+      - "8000:8000"

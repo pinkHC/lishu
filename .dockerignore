@@ -1,0 +1,13 @@
+.git
+.agents
+.codex
+.vscode
+Sources
+runs
+new_scripts
+check_tool
+tests
+scripts/__pycache__
+__pycache__
+yolov8n.pt
+models/detectors/yolo11s_char_tkh_mth1000_40ep_img1024_b8_best.pt

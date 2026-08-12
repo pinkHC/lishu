@@ -1,0 +1,124 @@
+{
+  "predictions": "new_scripts/experiment_a_results/full_plus_tiles_1536_o15/predictions.jsonl",
+  "segmenter": "yolo",
+  "count_mode": "cjk",
+  "min_confidence": null,
+  "rows_total": 291,
+  "rows_ok": 291,
+  "rows_error": 0,
+  "text_total": 8267,
+  "box_total": 55536,
+  "total_signed_error": 47269,
+  "mean_signed_error": 162.43642611683848,
+  "mean_abs_error": 169.31615120274915,
+  "median_abs_error": 40.0,
+  "rmse": 280.16748182009957,
+  "mean_abs_pct_error": 9.862830706931714,
+  "median_abs_pct_error": 1.2765957446808511,
+  "within_0": 0.003436426116838488,
+  "within_2": 0.058419243986254296,
+  "within_5": 0.1134020618556701,
+  "within_10": 0.23367697594501718,
+  "worst": [
+    {
+      "image_path": "images/beihai_xiang_jingjun_ming_p059_023.png",
+      "work_name": "北海相景君铭",
+      "pdf_page": "59",
+      "text_count": 10,
+      "box_count": 1202,
+      "signed_error": 1192,
+      "abs_error": 1192,
+      "segmenter": "yolo"
+    },
+    {
+      "image_path": "images/yinzhou_bei_p205_007.png",
+      "work_name": "尹宙碑",
+      "pdf_page": "205",
+      "text_count": 41,
+      "box_count": 1027,
+      "signed_error": 986,
+      "abs_error": 986,
+      "segmenter": "yolo"
+    },
+    {
+      "image_path": "images/yinzhou_bei_p203_005.png",
+      "work_name": "尹宙碑",
+      "pdf_page": "203",
+      "text_count": 11,
+      "box_count": 840,
+      "signed_error": 829,
+      "abs_error": 829,
+      "segmenter": "yolo"
+    },
+    {
+      "image_path": "images/yinzhou_bei_p206_008.png",
+      "work_name": "尹宙碑",
+      "pdf_page": "206",
+      "text_count": 39,
+      "box_count": 837,
+      "signed_error": 798,
+      "abs_error": 798,
+      "segmenter": "yolo"
+    },
+    {
+      "image_path": "images/beihai_xiang_jingjun_ming_p050_014.png",
+      "work_name": "北海相景君铭",
+      "pdf_page": "50",
+      "text_count": 24,
+      "box_count": 796,
+      "signed_error": 772,
+      "abs_error": 772,
+      "segmenter": "yolo"
+    },
+    {
+      "image_path": "images/shimen_song_p023_009.png",
+      "work_name": "石门颂",
+      "pdf_page": "23",
+      "text_count": 33,
+      "box_count": 770,
+      "signed_error": 737,
+      "abs_error": 737,
+      "segmenter": "yolo"
+    },
+    {
+      "image_path": "images/yinzhou_bei_p204_006.png",
+      "work_name": "尹宙碑",
+      "pdf_page": "204",
+      "text_count": 30,
+      "box_count": 711,
+      "signed_error": 681,
+      "abs_error": 681,
+      "segmenter": "yolo"
+    },
+    {
+      "image_path": "images/yinzhou_bei_p207_009.png",
+      "work_name": "尹宙碑",
+      "pdf_page": "207",
+      "text_count": 48,
+      "box_count": 727,
+      "signed_error": 679,
+      "abs_error": 679,
+      "segmenter": "yolo"
+    },
+    {
+      "image_path": "images/beihai_xiang_jingjun_ming_p037_001.png",
+      "work_name": "北海相景君铭",
+      "pdf_page": "37",
+      "text_count": 25,
+      "box_count": 701,
+      "signed_error": 676,
+      "abs_error": 676,
+      "segmenter": "yolo"
+    },
+    {
+      "image_path": "images/beihai_xiang_jingjun_ming_p042_006.png",
+      "work_name": "北海相景君铭",
+      "pdf_page": "42",
+      "text_count": 21,
+      "box_count": 692,
+      "signed_error": 671,
+      "abs_error": 671,
+      "segmenter": "yolo"
+    }
+  ]
+}

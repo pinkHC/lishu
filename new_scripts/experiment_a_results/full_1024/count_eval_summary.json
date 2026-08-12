@@ -1,0 +1,124 @@
+{
+  "predictions": "new_scripts/experiment_a_results/full_1024/predictions.jsonl",
+  "segmenter": "yolo",
+  "count_mode": "cjk",
+  "min_confidence": null,
+  "rows_total": 291,
+  "rows_ok": 291,
+  "rows_error": 0,
+  "text_total": 8267,
+  "box_total": 4182,
+  "total_signed_error": -4085,
+  "mean_signed_error": -14.037800687285223,
+  "mean_abs_error": 17.061855670103093,
+  "median_abs_error": 16.0,
+  "rmse": 20.318173606260924,
+  "mean_abs_pct_error": 0.7855885155875526,
+  "median_abs_pct_error": 0.68,
+  "within_0": 0.020618556701030927,
+  "within_2": 0.08247422680412371,
+  "within_5": 0.16838487972508592,
+  "within_10": 0.2852233676975945,
+  "worst": [
+    {
+      "image_path": "images/zhangqian_bei_p257_009.png",
+      "work_name": "张迁碑",
+      "pdf_page": "257",
+      "text_count": 57,
+      "box_count": 7,
+      "signed_error": -50,
+      "abs_error": 50,
+      "segmenter": "yolo"
+    },
+    {
+      "image_path": "images/xianyuhuang_bei_p147_005.png",
+      "work_name": "鲜于璜碑",
+      "pdf_page": "147",
+      "text_count": 51,
+      "box_count": 1,
+      "signed_error": -50,
+      "abs_error": 50,
+      "segmenter": "yolo"
+    },
+    {
+      "image_path": "images/xianyuhuang_bei_p143_001.png",
+      "work_name": "鲜于璜碑",
+      "pdf_page": "143",
+      "text_count": 50,
+      "box_count": 1,
+      "signed_error": -49,
+      "abs_error": 49,
+      "segmenter": "yolo"
+    },
+    {
+      "image_path": "images/zhangqian_bei_p249_001.png",
+      "work_name": "张迁碑",
+      "pdf_page": "249",
+      "text_count": 57,
+      "box_count": 9,
+      "signed_error": -48,
+      "abs_error": 48,
+      "segmenter": "yolo"
+    },
+    {
+      "image_path": "images/xianyuhuang_bei_p145_003.png",
+      "work_name": "鲜于璜碑",
+      "pdf_page": "145",
+      "text_count": 52,
+      "box_count": 4,
+      "signed_error": -48,
+      "abs_error": 48,
+      "segmenter": "yolo"
+    },
+    {
+      "image_path": "images/xianyuhuang_bei_p152_010.png",
+      "work_name": "鲜于璜碑",
+      "pdf_page": "152",
+      "text_count": 51,
+      "box_count": 3,
+      "signed_error": -48,
+      "abs_error": 48,
+      "segmenter": "yolo"
+    },
+    {
+      "image_path": "images/xianyuhuang_bei_p149_007.png",
+      "work_name": "鲜于璜碑",
+      "pdf_page": "149",
+      "text_count": 51,
+      "box_count": 4,
+      "signed_error": -47,
+      "abs_error": 47,
+      "segmenter": "yolo"
+    },
+    {
+      "image_path": "images/xianyuhuang_bei_p150_008.png",
+      "work_name": "鲜于璜碑",
+      "pdf_page": "150",
+      "text_count": 51,
+      "box_count": 5,
+      "signed_error": -46,
+      "abs_error": 46,
+      "segmenter": "yolo"
+    },
+    {
+      "image_path": "images/xianyuhuang_bei_p146_004.png",
+      "work_name": "鲜于璜碑",
+      "pdf_page": "146",
+      "text_count": 50,
+      "box_count": 4,
+      "signed_error": -46,
+      "abs_error": 46,
+      "segmenter": "yolo"
+    },
+    {
+      "image_path": "images/he_shaogi_p368_002.png",
+      "work_name": "何绍基",
+      "pdf_page": "368",
+      "text_count": 46,
+      "box_count": 0,
+      "signed_error": -46,
+      "abs_error": 46,
+      "segmenter": "yolo"
+    }
+  ]
+}
