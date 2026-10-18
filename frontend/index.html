@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>隶书识别</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="page">
+      <header class="intro">
+        <p class="eyebrow">LISHU OCR</p>
+        <h1>隶书识别</h1>
+        <p>上传一张碑帖图片，查看识别文字与字符候选。</p>
+      </header>
+
+      <section class="upload-panel">
+        <label class="drop-zone" id="drop-zone" for="image-input">
+          <input id="image-input" type="file" accept="image/*" />
+          <span class="upload-mark">＋</span>
+          <strong id="upload-title">选择或拖入图片</strong>
+          <span id="file-name">支持浏览器可读取的图片格式</span>
+        </label>
+        <button id="recognize-button" type="button" disabled>开始识别</button>
+        <p class="status" id="status" aria-live="polite"></p>
+      </section>
+
+      <section class="workspace" id="workspace" hidden>
+        <article class="card image-card">
+          <div class="card-heading">
+            <h2>原图</h2>
+            <span id="image-meta"></span>
+          </div>
+          <div class="preview-stage">
+            <img id="preview" alt="待识别图片预览" />
+            <svg id="overlay" aria-hidden="true"></svg>
+          </div>
+        </article>
+
+        <article class="card result-card">
+          <div class="card-heading">
+            <h2>识别结果</h2>
+            <span id="box-count"></span>
+          </div>
+          <pre id="recognized-text" class="recognized-text">等待识别</pre>
+          <div id="characters" class="characters"></div>
+        </article>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
