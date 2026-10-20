@@ -1,0 +1,37 @@
+{$API_DOMAIN:lishu-api.pinkhc.blog} {
+	request_body {
+		max_size 11MB
+	}
+	reverse_proxy api:8000 {
+		transport http {
+			response_header_timeout 120s
+		}
+	}
+	log
+}
+
+{$FRONTEND_DOMAIN:lishu.pinkhc.blog}, http://{$PREVIEW_HOST:localhost} {
+	root * /srv/frontend
+	request_body {
+		max_size 11MB
+	}
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self' https://lishu-api.pinkhc.blog; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+	}
+	@api path /recognize /healthz
+	handle @api {
+		reverse_proxy api:8000 {
+			transport http {
+				response_header_timeout 120s
+			}
+		}
+	}
+	handle {
+		file_server
+	}
+	@assets path / /index.html /app.js /styles.css
+	header @assets Cache-Control "public, max-age=0, must-revalidate"
+	log
+}

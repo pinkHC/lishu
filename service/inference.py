@@ -8,8 +8,7 @@ from typing import Any
 
 import numpy as np
 import torch
-from PIL import Image, ImageOps
-from ultralytics import YOLO
+from PIL import Image, ImageOps, UnidentifiedImageError
 
 from scripts.predict_lishu_yolo import boxes_to_records
 from scripts.predict_lishu_yolo_resnet import (
@@ -21,17 +20,45 @@ from scripts.predict_lishu_yolo_resnet import (
 
 DETECTOR_MODEL = Path("models/detectors/yolo26s_char_tkh_mth1000_20ep_img1024_b8_best.pt")
 CLASSIFIER_MODEL = Path("models/classifiers/resnet18_aug_40ep_best.pt")
+# Capture Pillow's decoder before Ultralytics installs its HEIF fallback.
+# An invalid upload must not trigger an optional dependency installation.
+_open_image = Image.open
+
+
+class InvalidImage(ValueError):
+    pass
+
+
+class ImageTooLarge(ValueError):
+    pass
+
+
+def decode_image(image_bytes: bytes, max_pixels: int) -> Image.Image:
+    try:
+        with _open_image(BytesIO(image_bytes)) as image:
+            if image.width * image.height > max_pixels:
+                raise ImageTooLarge(f"图片像素不能超过 {max_pixels:,}，请缩小后重试")
+            return ImageOps.exif_transpose(image).convert("RGB")
+    except (Image.DecompressionBombError, Image.DecompressionBombWarning) as exc:
+        raise ImageTooLarge("图片像素过大，请缩小后重试") from exc
+    except (UnidentifiedImageError, OSError, ValueError) as exc:
+        if isinstance(exc, ImageTooLarge):
+            raise
+        raise InvalidImage("无法读取图片，请上传有效的 PNG、JPEG 或 WebP 图片") from exc
 
 
 class InferenceEngine:
-    def __init__(self) -> None:
+    def __init__(self, max_pixels: int = 20_000_000, threads: int = 2) -> None:
+        from ultralytics import YOLO
+
+        self.max_pixels = max_pixels
+        torch.set_num_threads(threads)
         self.device = torch.device("cpu")
         self.detector = YOLO(str(DETECTOR_MODEL))
         self.classifier = load_classifier(CLASSIFIER_MODEL, self.device)
 
     def predict(self, image_bytes: bytes) -> dict[str, Any]:
-        with Image.open(BytesIO(image_bytes)) as image:
-            original = image.convert("RGB")
+        original = decode_image(image_bytes, self.max_pixels)
         prepared = ImageOps.invert(original)
 
         results = self.detector.predict(

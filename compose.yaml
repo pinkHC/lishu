@@ -1,6 +1,43 @@
+name: lishu-local
+
 services:
   api:
     build: .
-    image: lishu-ocr:latest
+    image: lishu-ocr:local
+    init: true
+    restart: unless-stopped
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
+    environment:
+      APP_VERSION: local
+      ALLOWED_ORIGINS: http://localhost:8080,http://127.0.0.1:8080,https://lishu.pinkhc.blog
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      start_period: 60s
+      retries: 3
+    stop_grace_period: 130s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  web:
+    image: lishu-ocr:local
+    init: true
+    restart: unless-stopped
+    command: ["python", "-m", "http.server", "8080", "--bind", "0.0.0.0", "--directory", "/site"]
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./frontend:/site:ro
+    depends_on:
+      api:
+        condition: service_healthy
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"

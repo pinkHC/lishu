@@ -1,4 +1,11 @@
-const API_URL = "https://lishu-api.pinkhc.blog/recognize";
+const isLocal = ["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname);
+const API_URL = isLocal
+  ? `http://${window.location.hostname === "[::1]" ? "localhost" : window.location.hostname}:8000/recognize`
+  : window.location.protocol === "http:"
+    ? "/recognize"
+    : "https://lishu-api.pinkhc.blog/recognize";
+const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
+const REQUEST_TIMEOUT_MS = 120000;
 
 const input = document.querySelector("#image-input");
 const dropZone = document.querySelector("#drop-zone");
@@ -16,6 +23,9 @@ const characters = document.querySelector("#characters");
 
 let selectedFile = null;
 let previewUrl = null;
+let lastPrediction = null;
+let activeController = null;
+let requestSequence = 0;
 
 input.addEventListener("change", () => selectFile(input.files[0]));
 
@@ -35,62 +45,102 @@ for (const eventName of ["dragleave", "drop"]) {
 
 dropZone.addEventListener("drop", (event) => selectFile(event.dataTransfer.files[0]));
 button.addEventListener("click", recognize);
-window.addEventListener("resize", () => drawBoxes(window.lastPrediction));
+window.addEventListener("resize", () => drawBoxes(lastPrediction));
+
+function showError(message) {
+  status.textContent = message;
+  status.className = "status error";
+}
 
 function selectFile(file) {
   if (!file) return;
+  if (file.size > MAX_UPLOAD_BYTES) {
+    showError("Images must be 10 MiB or smaller. Please compress the image and try again.");
+    return;
+  }
+  if (!file.size || (file.type && !file.type.startsWith("image/"))) {
+    showError("Please choose a non-empty image file.");
+    return;
+  }
+
+  requestSequence += 1;
+  activeController?.abort();
+  activeController = null;
+  lastPrediction = null;
 
   selectedFile = file;
   if (previewUrl) URL.revokeObjectURL(previewUrl);
   previewUrl = URL.createObjectURL(file);
   preview.src = previewUrl;
-  uploadTitle.textContent = "已选择图片";
+  uploadTitle.textContent = "Image selected";
   fileName.textContent = file.name;
+  fileName.hidden = false;
   button.disabled = false;
+  button.textContent = "Recognize";
   status.textContent = "";
   status.className = "status";
   workspace.hidden = false;
   imageMeta.textContent = "";
   boxCount.textContent = "";
-  recognizedText.textContent = "等待识别";
+  recognizedText.textContent = "Ready to recognize";
   characters.replaceChildren();
   overlay.replaceChildren();
 }
 
 async function recognize() {
   if (!selectedFile) return;
+  const sequence = ++requestSequence;
+  const controller = new AbortController();
+  activeController = controller;
+  const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
   button.disabled = true;
-  button.textContent = "识别中…";
-  status.textContent = "正在上传并运行模型";
+  button.textContent = "Recognizing…";
+  status.textContent = "Uploading and recognizing text…";
   status.className = "status";
 
   const body = new FormData();
   body.append("image", selectedFile);
 
   try {
-    const response = await fetch(API_URL, { method: "POST", body });
-    if (!response.ok) throw new Error(`请求失败：HTTP ${response.status}`);
+    const response = await fetch(API_URL, { method: "POST", body, signal: controller.signal });
+    if (!response.ok) {
+      const messages = {
+        400: "Invalid upload request. Please choose an image and try again.",
+        413: "The image is too large. Use a file up to 10 MiB and 20 million pixels.",
+        422: "Please upload a valid, non-empty PNG, JPEG or WebP image.",
+        500: "Recognition failed. Please try again.",
+        503: "The recognition service is busy or starting up. Please try again shortly.",
+      };
+      throw new Error(messages[response.status] || `Request failed (HTTP ${response.status}).`);
+    }
     const result = await response.json();
-    window.lastPrediction = result;
+    if (sequence !== requestSequence) return;
+    lastPrediction = result;
     renderResult(result);
-    status.textContent = "识别完成";
+    status.textContent = "Recognition complete";
   } catch (error) {
-    status.textContent = error instanceof Error ? error.message : "识别失败";
-    status.className = "status error";
+    if (sequence !== requestSequence) return;
+    showError(error.name === "AbortError"
+      ? "Recognition timed out. Please use a smaller image and try again."
+      : error instanceof TypeError ? "Unable to connect to the recognition service. Please try again later." : error.message || "Recognition failed.");
   } finally {
-    button.disabled = false;
-    button.textContent = "开始识别";
+    clearTimeout(timeout);
+    if (sequence === requestSequence) {
+      activeController = null;
+      button.disabled = false;
+      button.textContent = "Recognize";
+    }
   }
 }
 
 function renderResult(result) {
-  recognizedText.textContent = result.recognized_text || "未识别到文字";
+  recognizedText.textContent = result.recognized_text || "No text detected";
   imageMeta.textContent = `${result.image_width} × ${result.image_height}`;
-  boxCount.textContent = `${result.num_boxes} 个字符框`;
+  boxCount.textContent = `${result.num_boxes} character ${result.num_boxes === 1 ? "box" : "boxes"}`;
   renderCharacters(result.boxes || []);
   if (preview.complete) drawBoxes(result);
-  else preview.addEventListener("load", () => drawBoxes(result), { once: true });
+  else preview.addEventListener("load", () => drawBoxes(lastPrediction), { once: true });
 }
 
 function renderCharacters(boxes) {

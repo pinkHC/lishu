@@ -1,4 +1,7 @@
 .git
+.ssh
+*.pem
+*.key
 .agents
 .codex
 .vscode
@@ -11,3 +14,7 @@ scripts/__pycache__
 __pycache__
 yolov8n.pt
 models/detectors/yolo11s_char_tkh_mth1000_40ep_img1024_b8_best.pt
+dist
+deploy
+frontend
+README.md
