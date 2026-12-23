@@ -12,6 +12,7 @@ const dropZone = document.querySelector("#drop-zone");
 const uploadTitle = document.querySelector("#upload-title");
 const fileName = document.querySelector("#file-name");
 const button = document.querySelector("#recognize-button");
+const exampleButton = document.querySelector("#example-button");
 const status = document.querySelector("#status");
 const workspace = document.querySelector("#workspace");
 const preview = document.querySelector("#preview");
@@ -45,6 +46,7 @@ for (const eventName of ["dragleave", "drop"]) {
 
 dropZone.addEventListener("drop", (event) => selectFile(event.dataTransfer.files[0]));
 button.addEventListener("click", recognize);
+exampleButton.addEventListener("click", loadExample);
 window.addEventListener("resize", () => drawBoxes(lastPrediction));
 
 function showError(message) {
@@ -77,6 +79,8 @@ function selectFile(file) {
   fileName.hidden = false;
   button.disabled = false;
   button.textContent = "Recognize";
+  exampleButton.disabled = false;
+  exampleButton.textContent = "Try an example";
   status.textContent = "";
   status.className = "status";
   workspace.hidden = false;
@@ -85,6 +89,55 @@ function selectFile(file) {
   recognizedText.textContent = "Ready to recognize";
   characters.replaceChildren();
   overlay.replaceChildren();
+}
+
+async function loadExample() {
+  const sequence = ++requestSequence;
+  activeController?.abort();
+  const controller = new AbortController();
+  activeController = controller;
+  const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+
+  exampleButton.disabled = true;
+  exampleButton.textContent = "Loading example…";
+  button.disabled = true;
+  button.textContent = "Recognize";
+  status.textContent = "Loading example…";
+  status.className = "status";
+
+  try {
+    const options = { signal: controller.signal, cache: "no-cache" };
+    const [imageResponse, resultResponse] = await Promise.all([
+      fetch("assets/example.png", options),
+      fetch("assets/example.json", options),
+    ]);
+    if (!imageResponse.ok || !resultResponse.ok) {
+      throw new Error("Unable to load the example. Please try again.");
+    }
+    const [image, result] = await Promise.all([imageResponse.blob(), resultResponse.json()]);
+    if (sequence !== requestSequence) return;
+
+    input.value = "";
+    selectFile(new File([image], "example.png", { type: "image/png" }));
+    uploadTitle.textContent = "Example image";
+    lastPrediction = result;
+    renderResult(result);
+    status.textContent = "Example result";
+  } catch (error) {
+    if (sequence !== requestSequence) return;
+    showError(error.name === "AbortError"
+      ? "The example took too long to load. Please try again."
+      : "Unable to load the example. Please try again.");
+  } finally {
+    clearTimeout(timeout);
+    if (sequence === requestSequence) {
+      activeController = null;
+      exampleButton.disabled = false;
+      exampleButton.textContent = "Try an example";
+      button.disabled = !selectedFile;
+      button.textContent = "Recognize";
+    }
+  }
 }
 
 async function recognize() {

@@ -4,23 +4,23 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Lishu Recognition</title>
-    <link rel="stylesheet" href="styles.css?v=30586e8a00be" />
+    <link rel="stylesheet" href="styles.css?v=3258f26a9eff" />
   </head>
   <body>
     <main class="page">
       <header class="intro">
         <h1>Lishu Recognition</h1>
-        <p>Upload a calligraphy image to view recognized text and character candidates.</p>
       </header>
 
       <section class="upload-panel">
         <label class="drop-zone" id="drop-zone" for="image-input">
           <input id="image-input" type="file" accept="image/*" />
           <span class="upload-mark">＋</span>
-          <strong id="upload-title">Choose an image or drop it here</strong>
+          <strong id="upload-title">Upload a calligraphy image to view recognized text and character candidates.</strong>
           <span id="file-name" hidden></span>
         </label>
         <button id="recognize-button" type="button" disabled>Recognize</button>
+        <button id="example-button" class="example-button" type="button">Try an example</button>
         <p class="status" id="status" aria-live="polite"></p>
       </section>
 
@@ -47,6 +47,6 @@
       </section>
     </main>
 
-    <script src="app.js"></script>
+    <script src="app.js?v=fb221313f1fe"></script>
   </body>
 </html>

@@ -19,7 +19,7 @@ DNS 生效且 TCP 80/443 可达后，Caddy 自动申请并续期证书。证书�
 
 ## 服务器配置与启动
 
-目录包含 `compose.prod.yaml`、`Caddyfile`、`.env` 和 `frontend/`；后者放置 `index.html`、`app.js`、`styles.css`、`_headers`。Caddy 的响应头由 `Caddyfile` 配置。
+目录包含 `compose.prod.yaml`、`Caddyfile`、`.env` 和 `frontend/`；后者放置 `index.html`、`app.js`、`styles.css`、`_headers` 和 `assets/`。Caddy 的响应头由 `Caddyfile` 配置。
 
 `.env` 使用以下部署值：
 

@@ -20,6 +20,49 @@ const { chromium } = require("playwright");
     assert.equal(await page.title(), "Lishu Recognition");
     assert.doesNotMatch(await page.locator("body").innerText(), /\p{Script=Han}/u);
     assert.equal(await page.locator("#workspace").isVisible(), false);
+    const example = JSON.parse(fs.readFileSync("frontend/assets/example.json", "utf8"));
+    const recognitionRequests = [];
+    page.on("request", request => {
+      if (request.url() === apiUrl && request.method() === "POST") recognitionRequests.push(request);
+    });
+
+    // A missing static example must leave uploads usable.
+    await page.route("**/assets/example.json", route => route.fulfill({ status: 404, body: "Missing" }));
+    await page.locator("#example-button").click();
+    await page.waitForFunction(() => document.querySelector("#status").textContent.includes("Unable to load"));
+    assert.equal(await page.locator("#example-button").isEnabled(), true);
+    assert.equal(await page.locator("#workspace").isVisible(), false);
+    await page.unroute("**/assets/example.json");
+
+    await page.locator("#example-button").click();
+    await page.waitForFunction(() => document.querySelector("#status").textContent === "Example result");
+    await page.waitForFunction(count => document.querySelectorAll("#overlay rect").length === count, example.num_boxes);
+    assert.equal(await page.locator(".character-row").count(), example.num_boxes);
+    assert.equal(await page.locator("#recognized-text").textContent(), example.recognized_text);
+    assert.equal(await page.locator("#recognize-button").isEnabled(), true);
+    assert.equal(recognitionRequests.length, 0);
+
+    // A user upload takes precedence over a delayed example response.
+    let releaseExample;
+    let exampleRequested;
+    const exampleGate = new Promise(resolve => { releaseExample = resolve; });
+    const exampleStarted = new Promise(resolve => { exampleRequested = resolve; });
+    await page.route("**/assets/example.json", async route => {
+      exampleRequested();
+      await exampleGate;
+      await route.fulfill({ json: example }).catch(() => {});
+    });
+    await page.locator("#example-button").click();
+    await exampleStarted;
+    await page.locator("#image-input").setInputFiles(imagePath);
+    releaseExample();
+    await page.waitForLoadState("networkidle");
+    assert.equal(await page.locator("#status").textContent(), "");
+    assert.equal(await page.locator("#overlay rect").count(), 0);
+    assert.equal(await page.locator(".character-row").count(), 0);
+    assert.equal(await page.locator("#example-button").isEnabled(), true);
+    await page.unroute("**/assets/example.json");
+
     await page.locator("#image-input").setInputFiles(imagePath);
     await page.locator("#preview").waitFor({ state: "visible" });
     const started = Date.now();
@@ -68,7 +111,7 @@ const { chromium } = require("playwright");
     await production.waitForFunction(() => document.querySelector("#status").textContent === "Recognition complete");
     assert.equal(await production.locator("#overlay rect").count(), result.num_boxes);
     assert.deepEqual(errors, []);
-    const report = { webUrl, apiUrl, image: path.basename(imagePath), width: result.image_width, height: result.image_height, boxes: result.num_boxes, browserRoundTripMs: realElapsed, checks: ["real_upload", "overlay_and_candidates", "mobile_layout", "reset_on_new_image", "busy_message", "upload_size_limit", "public_api_selection_with_csp_simulated"] };
+    const report = { webUrl, apiUrl, image: path.basename(imagePath), width: result.image_width, height: result.image_height, boxes: result.num_boxes, browserRoundTripMs: realElapsed, checks: ["static_example_without_api", "example_error_recovery", "upload_cancels_pending_example", "real_upload", "overlay_and_candidates", "mobile_layout", "reset_on_new_image", "busy_message", "upload_size_limit", "public_api_selection_with_csp_simulated"] };
     console.log(JSON.stringify(report, null, 2));
   } finally {
     await browser.close();

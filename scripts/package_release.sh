@@ -23,6 +23,7 @@ docker image save "lishu-ocr:$release_version" "lishu-caddy:$release_version" | 
 cp deploy/compose.prod.yaml deploy/Caddyfile deploy/README.md "$staging_dir/"
 mkdir "$staging_dir/frontend"
 cp frontend/index.html frontend/app.js frontend/styles.css frontend/_headers "$staging_dir/frontend/"
+cp -R frontend/assets "$staging_dir/frontend/"
 python3 -B - "$release_version" "$release_dir" "$staging_dir" <<'PY'
 import hashlib
 from pathlib import Path
@@ -46,6 +47,9 @@ with tarfile.open(output / 'server-config.tar.gz', 'w:gz') as archive:
 with zipfile.ZipFile(output / 'frontend.zip', 'w', zipfile.ZIP_DEFLATED) as archive:
     for name in ['index.html', 'styles.css', 'app.js', '_headers']:
         archive.write(Path('frontend') / name, arcname=name)
+    for asset in sorted(Path('frontend/assets').rglob('*')):
+        if asset.is_file():
+            archive.write(asset, arcname=asset.relative_to('frontend'))
 names = ['images.tar.gz', 'server-config.tar.gz', 'frontend.zip']
 with (output / 'SHA256SUMS').open('w') as checksums:
     for name in names:
