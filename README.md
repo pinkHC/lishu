@@ -1,6 +1,6 @@
 # Lishu OCR
 
-CPU inference with YOLO26s character detection, ResNet18 classification, a static web UI, and production deployment configuration.
+CPU inference with the v2 YOLO26s detection head, ResNet18 classification, a static web UI, and production deployment configuration. The detector uses grayscale inversion, a 416-pixel inference size, and a 0.77 confidence threshold with NMS.
 
 ## Run locally
 
@@ -20,7 +20,7 @@ docker compose down
 
 Uploads are limited to 10 MiB and 20 million pixels. A single inference runs at a time; competing requests receive HTTP 503. The web UI automatically uses the local API on localhost and the production API on the public site. Both local ports bind to loopback only.
 
-“Try an example” loads `frontend/assets/example.png` and its precomputed `example.json` without calling the recognition API. The unmodified image comes from `Sources/lishu_full_dataset/images/caoquan_bei_p227_017.png`; the JSON is the unedited output of the `20261018-release1` model (27 boxes). The page labels it “Example result”; Recognize can run the sample through the API again. Regenerate the JSON when updating the model or sample.
+“Try an example” loads `frontend/assets/example.png` and its precomputed `example.json` without calling the recognition API. The image comes from `Sources/lishu_full_dataset/images/caoquan_bei_p227_017.png`. The JSON contains the v2 CPU model output (25 boxes). The page labels it “Example result”. Recognize can run the sample through the API again. Regenerate the JSON when updating the model or sample.
 
 ## Validation
 
@@ -35,7 +35,7 @@ The HTTP tests use a lightweight engine. The production smoke test uses real wei
 ## Deploy
 
 ```bash
-bash scripts/package_release.sh 20261018-release1
+bash scripts/package_release.sh NEW_VERSION
 ```
 
 The release contains a frontend ZIP, offline Docker images, versioned server configuration (including the frontend), and checksums. Production runs the frontend and API together behind Caddy on the same server. See [the deployment guide](deploy/README.md) for server, DNS, verification, and rollback steps.

@@ -18,7 +18,7 @@ from scripts.predict_lishu_yolo_resnet import (
 )
 
 
-DETECTOR_MODEL = Path("models/detectors/yolo26s_char_tkh_mth1000_20ep_img1024_b8_best.pt")
+DETECTOR_MODEL = Path("models/detectors/yolo26s_lishu_v2_head_best.pt")
 CLASSIFIER_MODEL = Path("models/classifiers/resnet18_aug_40ep_best.pt")
 # Capture Pillow's decoder before Ultralytics installs its HEIF fallback.
 # An invalid upload must not trigger an optional dependency installation.
@@ -60,11 +60,13 @@ class InferenceEngine:
     def predict(self, image_bytes: bytes) -> dict[str, Any]:
         original = decode_image(image_bytes, self.max_pixels)
         prepared = ImageOps.invert(original)
+        detector_input = ImageOps.invert(original.convert("L")).convert("RGB")
 
         results = self.detector.predict(
-            source=np.asarray(prepared),
-            imgsz=1024,
-            conf=0.25,
+            source=np.asarray(detector_input),
+            end2end=False,
+            imgsz=416,
+            conf=0.77,
             iou=0.7,
             max_det=2000,
             device="cpu",

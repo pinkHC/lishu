@@ -2,7 +2,7 @@
 
 前端与识别 API 部署在同一台服务器：Caddy 提供静态网页、反向代理和自动 HTTPS，Docker Compose 管理两个容器。无需额外的前端托管服务。
 
-当前服务器为 `47.84.19.193`，部署目录为 `/opt/lishu/deploy`，API 镜像为 `pinkhc/lishu-ocr:20261018-release1`。可先通过 http://47.84.19.193 访问和识别；正式域名为 https://lishu.pinkhc.blog，独立 API 域名为 https://lishu-api.pinkhc.blog。
+当前服务器为 `47.84.19.193`，部署目录为 `/opt/lishu/deploy`。API 运行 Docker Hub 上的 `pinkhc/lishu-ocr:20261224-v2-head1`，生产配置按镜像摘要固定。可先通过 http://47.84.19.193 访问和识别，正式域名为 https://lishu.pinkhc.blog，独立 API 域名为 https://lishu-api.pinkhc.blog。
 
 ## 域名解析
 
@@ -24,8 +24,8 @@ DNS 生效且 TCP 80/443 可达后，Caddy 自动申请并续期证书。证书�
 `.env` 使用以下部署值：
 
 ```dotenv
-LISHU_IMAGE=pinkhc/lishu-ocr:20261018-release1
-APP_VERSION=20261018-release1
+LISHU_IMAGE=pinkhc/lishu-ocr@sha256:6910320af70838c31684fc7c0c1a4b8be040ce54f2c10a44c54f009f38330182
+APP_VERSION=20261224-v2-head1
 CADDY_IMAGE=lishu-caddy:20261018-release1
 API_DOMAIN=lishu-api.pinkhc.blog
 FRONTEND_DOMAIN=lishu.pinkhc.blog
@@ -65,7 +65,7 @@ docker compose -f compose.prod.yaml exec -T caddy caddy reload --config /etc/cad
 docker compose -f compose.prod.yaml down
 ```
 
-更新前保留旧镜像和 `.env`，回滚时恢复版本标签后重新创建容器。前端可直接更新 `frontend/` 中的文件，无需重建模型镜像。日志已配置轮转，服务已配置重启策略；健康检查本身不会自动重启仍在运行的异常进程。
+更新前保留旧镜像、`.env` 和随模型更新的静态示例。`20261224-v2-head1` 的回滚备份在服务器部署目录的 `releases/20261224-v2-head1/`，其中 `.env.previous` 与 `example.previous.json` 对应 `20261018-release1`。回滚时恢复 `.env` 和 `frontend/assets/example.json`，再用 `docker compose -f compose.prod.yaml up -d --no-deps --pull never --wait api` 重建 API。前端可直接更新 `frontend/` 中的文件。日志已配置轮转，服务已配置重启策略，健康检查本身不会自动重启仍在运行的异常进程。
 
 ## 本地与离线发布
 

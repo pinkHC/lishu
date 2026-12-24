@@ -23,7 +23,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 COPY service service
 COPY scripts/predict_lishu_yolo.py scripts/predict_lishu_yolo.py
 COPY scripts/predict_lishu_yolo_resnet.py scripts/predict_lishu_yolo_resnet.py
-COPY models/detectors/yolo26s_char_tkh_mth1000_20ep_img1024_b8_best.pt models/detectors/yolo26s_char_tkh_mth1000_20ep_img1024_b8_best.pt
+COPY models/detectors/yolo26s_lishu_v2_head_best.pt models/detectors/yolo26s_lishu_v2_head_best.pt
 COPY models/classifiers/resnet18_aug_40ep_best.pt models/classifiers/resnet18_aug_40ep_best.pt
 
 RUN useradd --uid 10001 --create-home app
