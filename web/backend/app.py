@@ -11,7 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from starlette.concurrency import run_in_threadpool
 from starlette.responses import JSONResponse
 
-from service.inference import ImageTooLarge, InferenceEngine, InvalidImage
+from inference.engine import ImageTooLarge, InferenceEngine, InvalidImage
 
 
 logger = logging.getLogger("uvicorn.error")

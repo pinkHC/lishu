@@ -7,7 +7,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from service.inference import InferenceEngine, DETECTOR_MODEL, CLASSIFIER_MODEL
+from inference.engine import InferenceEngine, DETECTOR_MODEL, CLASSIFIER_MODEL, PROJECT_ROOT
 from scripts.finetune_lishu_classifier import annotations, LABELS
 
 ROOT = Path("Sources/lishu_full_dataset_v2")
@@ -26,7 +26,7 @@ def predict(out):
     }
     vocab = set(engine.classifier.idx_to_char.values())
     meta = {
-        str(p): hashlib.sha256(p.read_bytes()).hexdigest()
+        str(p.relative_to(PROJECT_ROOT) if p.is_absolute() else p): hashlib.sha256(p.read_bytes()).hexdigest()
         for p in (
             DETECTOR_MODEL,
             CLASSIFIER_MODEL,

@@ -11,7 +11,7 @@ from torchvision.ops import box_iou
 from scripts.finetune_lishu_classifier import LABELS, ROOT, OUT, BASE, annotations
 from scripts.polarity import apply_polarity
 from scripts.predict_lishu_yolo_resnet import classify_boxes, load_classifier
-from service.inference import CLASSIFIER_MODEL, InferenceEngine
+from inference.engine import CLASSIFIER_MODEL, InferenceEngine
 
 
 def matched_labels(boxes, annotations, text):

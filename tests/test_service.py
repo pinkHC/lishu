@@ -9,8 +9,8 @@ from unittest.mock import patch
 
 from PIL import Image
 
-from service.app import create_app
-from service.inference import ImageTooLarge, InvalidImage, decode_image
+from web.backend.app import create_app
+from inference.engine import ImageTooLarge, InvalidImage, decode_image
 
 
 def png(size=(8, 8)):

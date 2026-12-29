@@ -20,7 +20,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     OMP_NUM_THREADS=2 \
     MKL_NUM_THREADS=2
 
-COPY service service
+COPY inference inference
+COPY web/backend web/backend
 COPY scripts/polarity.py scripts/polarity.py
 COPY scripts/predict_lishu_yolo.py scripts/predict_lishu_yolo.py
 COPY scripts/predict_lishu_yolo_resnet.py scripts/predict_lishu_yolo_resnet.py
@@ -32,4 +33,4 @@ USER app
 
 EXPOSE 8000
 
-CMD ["uvicorn", "service.app:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1", "--timeout-graceful-shutdown", "120"]
+CMD ["uvicorn", "web.backend.app:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1", "--timeout-graceful-shutdown", "120"]

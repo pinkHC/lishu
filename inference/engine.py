@@ -1,4 +1,4 @@
-"""In-memory CPU inference pipeline used by the HTTP service."""
+"""Shared in-memory CPU inference pipeline."""
 
 from __future__ import annotations
 
@@ -19,8 +19,9 @@ from scripts.predict_lishu_yolo_resnet import (
 )
 
 
-DETECTOR_MODEL = Path("models/detectors/yolo26s_lishu_v2_head_best.pt")
-CLASSIFIER_MODEL = Path("models/classifiers/resnet18_lishu_book.pt")
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+DETECTOR_MODEL = PROJECT_ROOT / "models/detectors/yolo26s_lishu_v2_head_best.pt"
+CLASSIFIER_MODEL = PROJECT_ROOT / "models/classifiers/resnet18_lishu_book.pt"
 # Capture Pillow's decoder before Ultralytics installs its HEIF fallback.
 # An invalid upload must not trigger an optional dependency installation.
 _open_image = Image.open

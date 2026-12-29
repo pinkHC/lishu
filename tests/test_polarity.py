@@ -10,7 +10,7 @@ from PIL import Image, ImageOps
 from scripts.polarity import apply_polarity
 from scripts.predict_lishu_yolo import prepare_image
 from scripts.predict_lishu_yolo_resnet import load_page_images
-from service.inference import InferenceEngine
+from inference.engine import InferenceEngine
 
 
 class PolarityTests(unittest.TestCase):
@@ -56,7 +56,7 @@ class PolarityTests(unittest.TestCase):
         self.assertEqual(apply_polarity(black, "original"), black)
         self.assertEqual(apply_polarity(self.paper, "invert"), ImageOps.invert(self.paper))
 
-    @patch("service.inference.classify_boxes")
+    @patch("inference.engine.classify_boxes")
     def test_engine_passes_same_polarity_to_both_models(self, classify):
         engine = InferenceEngine.__new__(InferenceEngine)
         engine.max_pixels = 100000
