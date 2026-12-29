@@ -10,6 +10,7 @@ import numpy as np
 import torch
 from PIL import Image, ImageOps, UnidentifiedImageError
 
+from scripts.polarity import apply_polarity
 from scripts.predict_lishu_yolo import boxes_to_records
 from scripts.predict_lishu_yolo_resnet import (
     apply_reading_order,
@@ -59,8 +60,8 @@ class InferenceEngine:
 
     def predict(self, image_bytes: bytes) -> dict[str, Any]:
         original = decode_image(image_bytes, self.max_pixels)
-        prepared = ImageOps.invert(original)
-        detector_input = ImageOps.invert(original.convert("L")).convert("RGB")
+        prepared = apply_polarity(original, "auto")
+        detector_input = prepared.convert("L").convert("RGB")
 
         results = self.detector.predict(
             source=np.asarray(detector_input),

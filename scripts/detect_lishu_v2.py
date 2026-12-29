@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
 import cv2
@@ -12,7 +13,11 @@ import numpy as np
 from PIL import Image, ImageDraw
 from ultralytics import YOLO
 
-from predict_lishu_yolo import DEFAULT_DETECTOR_MODEL, boxes_to_records, read_manifest
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from scripts.polarity import apply_polarity
+from scripts.predict_lishu_yolo import DEFAULT_DETECTOR_MODEL, boxes_to_records, read_manifest
 
 ROOT = Path(__file__).resolve().parents[1]
 DATASET = ROOT / "Sources/lishu_full_dataset_v2"
@@ -21,11 +26,12 @@ V2_CONFIG = {"end2end": False, "preprocess": "gray", "imgsz": 416, "conf": 0.25}
 
 
 def preprocess(gray: np.ndarray, method: str) -> np.ndarray:
+    gray = np.asarray(apply_polarity(Image.fromarray(gray)))
     if method == "binary":
         _, gray = cv2.threshold(cv2.GaussianBlur(gray, (3, 3), 0), 0, 255, cv2.THRESH_BINARY | cv2.THRESH_OTSU)
     elif method == "contrast":
         gray = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8)).apply(gray)
-    return cv2.cvtColor(cv2.bitwise_not(gray), cv2.COLOR_GRAY2BGR)
+    return cv2.cvtColor(gray, cv2.COLOR_GRAY2BGR)
 
 
 def predict(model: YOLO, gray: np.ndarray, config: dict, device: str) -> list[dict]:

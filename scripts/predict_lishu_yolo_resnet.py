@@ -14,12 +14,13 @@ from typing import Any
 
 import numpy as np
 import torch
-from PIL import Image, ImageDraw, ImageFont, ImageOps
+from PIL import Image, ImageDraw, ImageFont
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+from scripts.polarity import apply_polarity
 from scripts.predict_lishu_yolo import boxes_to_records, count_text, read_manifest
 
 
@@ -83,7 +84,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--top-k", type=int, default=5)
     parser.add_argument("--crop-padding", type=float, default=0.05)
 
-    parser.add_argument("--polarity", choices=["original", "invert"], default="invert")
+    parser.add_argument("--polarity", choices=["auto", "original", "invert"], default="auto")
     parser.add_argument(
         "--reading-order",
         choices=["vertical-rtl", "horizontal-ltr", "none"],
@@ -180,7 +181,7 @@ def select_input_items(args: argparse.Namespace) -> list[InputItem]:
 def load_page_images(path: Path, polarity: str) -> tuple[Image.Image, Image.Image]:
     with Image.open(path) as image:
         original = image.convert("RGB")
-    prepared = ImageOps.invert(original) if polarity == "invert" else original.copy()
+    prepared = apply_polarity(original, polarity)
     return original, prepared
 
 

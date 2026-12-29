@@ -21,6 +21,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     MKL_NUM_THREADS=2
 
 COPY service service
+COPY scripts/polarity.py scripts/polarity.py
 COPY scripts/predict_lishu_yolo.py scripts/predict_lishu_yolo.py
 COPY scripts/predict_lishu_yolo_resnet.py scripts/predict_lishu_yolo_resnet.py
 COPY models/detectors/yolo26s_lishu_v2_head_best.pt models/detectors/yolo26s_lishu_v2_head_best.pt

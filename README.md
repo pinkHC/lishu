@@ -1,6 +1,6 @@
 # Lishu OCR
 
-CPU inference with the v2 YOLO26s detection head, ResNet18 classification, a static web UI, and production deployment configuration. The detector uses grayscale inversion, a 416-pixel inference size, and a 0.77 confidence threshold with NMS.
+CPU inference with the v2 YOLO26s detection head, ResNet18 classification, a static web UI, and production deployment configuration. The detector uses automatic background polarity detection, a 416-pixel inference size, and a 0.77 confidence threshold with NMS.
 
 ## Run locally
 

@@ -11,11 +11,13 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageOps
+from PIL import Image
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
+
+from scripts.polarity import apply_polarity
 
 
 CJK_RE = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff]")
@@ -34,7 +36,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--detector-imgsz", type=int, default=1024)
     parser.add_argument("--detector-device", default="0")
     parser.add_argument("--detector-max-det", type=int, default=2000)
-    parser.add_argument("--polarity", choices=["original", "invert"], default="invert")
+    parser.add_argument("--polarity", choices=["auto", "original", "invert"], default="auto")
     parser.add_argument("--count-mode", choices=["cjk", "nonspace"], default="cjk")
     parser.add_argument("--include-empty", action="store_true")
     parser.add_argument("--min-text-count", type=int, default=1)
@@ -59,8 +61,7 @@ def prepare_image(path: Path, polarity: str) -> tuple[np.ndarray, int, int]:
     with Image.open(path) as image:
         rgb = image.convert("RGB")
         width, height = rgb.size
-        if polarity == "invert":
-            rgb = ImageOps.invert(rgb)
+        rgb = apply_polarity(rgb, polarity)
         return np.asarray(rgb), width, height
 
 

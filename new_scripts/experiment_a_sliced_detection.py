@@ -16,7 +16,7 @@ from typing import Any
 
 import numpy as np
 import torch
-from PIL import Image, ImageOps
+from PIL import Image
 from torchvision.ops import nms
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -24,6 +24,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from scripts.eval_lishu_segmentation_count import evaluate, write_outputs
+from scripts.polarity import apply_polarity
 from scripts.predict_lishu_yolo import boxes_to_records, count_text, read_manifest
 
 
@@ -88,7 +89,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--iou", type=float, default=0.7, help="Per-prediction YOLO NMS IoU.")
     parser.add_argument("--global-nms-iou", type=float, default=0.5)
     parser.add_argument("--max-det", type=int, default=2000)
-    parser.add_argument("--polarity", choices=["original", "invert"], default="invert")
+    parser.add_argument("--polarity", choices=["auto", "original", "invert"], default="auto")
     parser.add_argument("--count-mode", choices=["cjk", "nonspace"], default="cjk")
     parser.add_argument("--include-empty", action="store_true")
     parser.add_argument("--min-text-count", type=int, default=1)
@@ -147,9 +148,7 @@ def select_items(args: argparse.Namespace) -> list[InputItem]:
 def load_prepared_image(path: Path, polarity: str) -> np.ndarray:
     with Image.open(path) as image:
         rgb = image.convert("RGB")
-        if polarity == "invert":
-            rgb = ImageOps.invert(rgb)
-        return np.asarray(rgb)
+        return np.asarray(apply_polarity(rgb, polarity))
 
 
 def axis_starts(length: int, tile_size: int, overlap: float) -> list[int]:
