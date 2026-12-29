@@ -28,7 +28,7 @@ DEFAULT_MANIFEST = "Sources/lishu_full_dataset/image_text.csv"
 DEFAULT_IMAGE_ROOT = "Sources/lishu_full_dataset"
 DEFAULT_OUTPUT_DIR = "runs/inference/yolo26s_resnet18_aug"
 DEFAULT_DETECTOR_MODEL = "models/detectors/yolo26s_char_tkh_mth1000_20ep_img1024_b8_best.pt"
-DEFAULT_CLASSIFIER_MODEL = "runs/calligraphy_resnet18_aug_40ep/best.pt"
+DEFAULT_CLASSIFIER_MODEL = "models/classifiers/resnet18_lishu_book.pt"
 DEFAULT_FONT_CANDIDATES = (
     Path("/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"),
     Path("/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc"),

@@ -25,7 +25,7 @@ COPY scripts/polarity.py scripts/polarity.py
 COPY scripts/predict_lishu_yolo.py scripts/predict_lishu_yolo.py
 COPY scripts/predict_lishu_yolo_resnet.py scripts/predict_lishu_yolo_resnet.py
 COPY models/detectors/yolo26s_lishu_v2_head_best.pt models/detectors/yolo26s_lishu_v2_head_best.pt
-COPY models/classifiers/resnet18_aug_40ep_best.pt models/classifiers/resnet18_aug_40ep_best.pt
+COPY models/classifiers/resnet18_lishu_book.pt models/classifiers/resnet18_lishu_book.pt
 
 RUN useradd --uid 10001 --create-home app
 USER app

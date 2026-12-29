@@ -20,7 +20,7 @@ from scripts.predict_lishu_yolo_resnet import (
 
 
 DETECTOR_MODEL = Path("models/detectors/yolo26s_lishu_v2_head_best.pt")
-CLASSIFIER_MODEL = Path("models/classifiers/resnet18_aug_40ep_best.pt")
+CLASSIFIER_MODEL = Path("models/classifiers/resnet18_lishu_book.pt")
 # Capture Pillow's decoder before Ultralytics installs its HEIF fallback.
 # An invalid upload must not trigger an optional dependency installation.
 _open_image = Image.open
