@@ -69,10 +69,10 @@ docker compose -f compose.prod.yaml down
 
 ## 本地与离线发布
 
-本地运行仍使用根目录 `compose.yaml`：`docker compose up --build -d --wait`。网页为 http://localhost:8080，健康检查为 http://localhost:8000/healthz。
+从仓库根目录执行 `cd web`，再执行 `docker compose up --build -d --wait`。网页为 http://localhost:8080，健康检查为 http://localhost:8000/healthz。
 
-`bash scripts/package_release.sh NEW_VERSION` 为尚未存在的新版本生成四个文件：`images.tar.gz`、`server-config.tar.gz`、`frontend.zip`、`SHA256SUMS`。服务器配置包会包含静态前端；ZIP 可供独立静态托管使用。旧发布包保持原样，当前同机部署应使用本目录中的新配置或重新打包的新版本。
+在 `web/` 执行 `bash scripts/package_release.sh NEW_VERSION`，在 `web/dist/NEW_VERSION/` 生成四个文件，包括 `images.tar.gz`、`server-config.tar.gz`、`frontend.zip`、`SHA256SUMS`。服务器配置包会包含静态前端；ZIP 可供独立静态托管使用。旧发布包保持原样，当前同机部署应使用本目录中的新配置或重新打包的新版本。
 
 离线部署时校验 `SHA256SUMS`，执行 `docker load -i images.tar.gz`、`tar -xzf server-config.tar.gz`，进入 `lishu-deploy` 后将 `.env.example` 复制为 `.env`。离线镜像使用包内的本地标签，按实际服务器设置 `PREVIEW_HOST` 后启动。导出的镜像为 `linux/amd64`，目标服务器需要 x86_64。
 
-识别默认对图片反色，按竖排从右向左排序；分类器限于已训练的字类，仍可能漏字或错字。
+当前源码默认自动判断底色，按竖排从右向左排序。已发布的 `20261229-v2-book1` 镜像仍使用固定反色。分类器限于已训练的字类，仍可能漏字或错字。

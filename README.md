@@ -1,46 +1,42 @@
 # Lishu OCR
 
-CPU inference with the v2 YOLO26s detection head, ResNet18 classification, a static web UI, and production deployment configuration. The detector uses automatic background polarity detection, a 416-pixel inference size, and a 0.77 confidence threshold with NMS.
+本项目从隶书碑帖图片生成释文。YOLO26s 检测单字，ResNet18 给出每个字的前五个候选，程序按竖排从右到左整理首选字。默认 CPU 推理使用 V2 检测头、416 像素输入、0.77 置信度阈值和 0.7 NMS IoU 阈值。
 
-## Run locally
+网站的启动、接口、测试和发布步骤见 [web/README.md](web/README.md)。在仓库根目录执行 `cd web` 后即可用 `docker compose up --build -d --wait` 启动。
 
-```bash
-docker compose up --build -d --wait
+## 项目结构
+
+| 目录 | 用途 |
+|---|---|
+| `Sources/` | 本地数据，包括 V2 碑帖、字典单字和通用书法数据集 |
+| `models/` | 检测与分类权重 |
+| `scripts/` | 数据提取、训练、微调、命令行预测与评估 |
+| `inference/` | 共享推理引擎及模型加载代码 |
+| `tests/` | 底色处理和推理测试 |
+| `runs/` | 本地训练记录与评估输出 |
+| `web/` | 前后端、Docker、网站测试和发布工具 |
+
+## 独立推理
+
+在仓库根目录使用已安装 PyTorch、torchvision、Ultralytics、Pillow 和 NumPy 的 Python 环境。核心推理无需启动 HTTP 服务。处理多张图片时可以复用同一个引擎。
+
+```python
+from pathlib import Path
+from inference.engine import InferenceEngine
+
+engine = InferenceEngine()
+result = engine.predict(Path("web/frontend/assets/example.png").read_bytes())
+print(result["recognized_text"])
 ```
 
-- Web: http://localhost:8080
-- API readiness: http://localhost:8000/healthz
-- API reference: http://localhost:8000/docs
+## 本地验证与完整 V2 评估
 
 ```bash
-curl --fail http://localhost:8000/recognize -F "image=@page.png"
-docker compose logs --tail=100 api
-docker compose down
+python -m unittest discover -s tests -v
+python -m scripts.eval_lishu_v2 runs/v2_eval_new
 ```
 
-Uploads are limited to 10 MiB and 20 million pixels. A single inference runs at a time; competing requests receive HTTP 503. The web UI automatically uses the local API on localhost and the production API on the public site. Both local ports bind to loopback only.
-
-“Try an example” loads `frontend/assets/example.png` and its precomputed `example.json` without calling the recognition API. The image comes from `Sources/lishu_full_dataset/images/caoquan_bei_p227_017.png`. The JSON contains the v2 CPU model output (25 boxes). The page labels it “Example result”. Recognize can run the sample through the API again. Regenerate the JSON when updating the model or sample.
-
-## Validation
-
-```bash
-docker compose run --rm --no-deps -v "$PWD/tests:/app/tests:ro" api python -m unittest discover -s tests -v
-node --check frontend/app.js
-bash tests/smoke_production.sh
-```
-
-The HTTP tests use a lightweight engine. The production smoke test uses real weights, a separate temporary Compose project, and loopback port 18080; it cleans up its containers and volumes. Tests print results to the terminal without saving reports or screenshots. See `tests/browser_smoke.cjs` for the optional Playwright command.
-
-## Deploy
-
-```bash
-bash scripts/package_release.sh NEW_VERSION
-```
-
-The release contains a frontend ZIP, offline Docker images, versioned server configuration (including the frontend), and checksums. Production runs the frontend and API together behind Caddy on the same server. See [the deployment guide](deploy/README.md) for server, DNS, verification, and rollback steps.
-
-The background photograph is [Rubbing of Stele for Shi Chen](https://www.metmuseum.org/art/collection/search/36445), The Metropolitan Museum of Art, object 1992.166.2a–ff (Public Domain). `frontend/assets/shichen-bei.jpg` is the museum's unmodified web image, DP363587; the faded appearance is applied with CSS.
+评估需要本地的 `Sources/lishu_full_dataset_v2/`、释文表和 `fine_tune_image/` 标注。请指定尚不存在的输出目录。脚本分别统计微调页、验证页和留出页的整页字符错误率。使用 `--rescore` 可在同一目录复用已有预测重新评分。
 
 ## 训练和推理的底色处理
 
