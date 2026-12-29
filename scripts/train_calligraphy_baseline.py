@@ -131,7 +131,7 @@ def build_resnet18(num_classes: int, pretrained: str) -> nn.Module:
     except ImportError as exc:
         raise RuntimeError(
             "torchvision is required for --model resnet18. "
-            "Install it with: conda run -n lishu python -m pip install -r requirements.txt"
+            "Install it with: conda run -n lishu python -m pip install torchvision"
         ) from exc
 
     if pretrained == "imagenet":

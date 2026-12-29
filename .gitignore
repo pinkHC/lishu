@@ -4,7 +4,9 @@ yolov8n.pt
 /scripts/__pycache__
 __pycache__/
 /dist/
-/deploy/.env
+/web/deploy/.env
+/web/.env
+/web/dist/
 /.ssh/
 /*.pem
 /*.key

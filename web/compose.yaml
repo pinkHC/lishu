@@ -2,7 +2,9 @@ name: lishu-local
 
 services:
   api:
-    build: .
+    build:
+      context: ..
+      dockerfile: web/Dockerfile
     image: lishu-ocr:local
     init: true
     restart: unless-stopped

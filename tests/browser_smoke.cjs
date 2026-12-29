@@ -20,7 +20,7 @@ const { chromium } = require("playwright");
     assert.equal(await page.title(), "Lishu Recognition");
     assert.doesNotMatch(await page.locator("body").innerText(), /\p{Script=Han}/u);
     assert.equal(await page.locator("#workspace").isVisible(), false);
-    const example = JSON.parse(fs.readFileSync("frontend/assets/example.json", "utf8"));
+    const example = JSON.parse(fs.readFileSync("web/frontend/assets/example.json", "utf8"));
     const recognitionRequests = [];
     page.on("request", request => {
       if (request.url() === apiUrl && request.method() === "POST") recognitionRequests.push(request);
@@ -94,12 +94,12 @@ const { chromium } = require("playwright");
 
     // Simulate the public host without publishing or contacting either real domain.
     const production = await browser.newPage();
-    const csp = fs.readFileSync("frontend/_headers", "utf8").split("\n").find(line => line.includes("Content-Security-Policy:")).split("Content-Security-Policy: ")[1];
+    const csp = fs.readFileSync("web/frontend/_headers", "utf8").split("\n").find(line => line.includes("Content-Security-Policy:")).split("Content-Security-Policy: ")[1];
     await production.route("https://lishu.pinkhc.blog/**", route => {
       const pathname = new URL(route.request().url()).pathname;
       const name = pathname === "/" ? "index.html" : pathname.slice(1);
       const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css" };
-      return route.fulfill({ path: path.join("frontend", name), contentType: types[path.extname(name)], headers: { "Content-Security-Policy": csp } });
+      return route.fulfill({ path: path.join("web/frontend", name), contentType: types[path.extname(name)], headers: { "Content-Security-Policy": csp } });
     });
     await production.route("https://lishu-api.pinkhc.blog/recognize", route => route.fulfill({
       status: 200, contentType: "application/json", headers: { "Access-Control-Allow-Origin": "https://lishu.pinkhc.blog" }, body: JSON.stringify(result),

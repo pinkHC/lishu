@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Exercise the production stack on loopback HTTP; no public DNS or ACME calls.
 set -euo pipefail
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/../web"
 override_file="$(mktemp /tmp/lishu-production-smoke.XXXXXX.yaml)"
 cat > "$override_file" <<'YAML'
 services:
@@ -53,7 +53,7 @@ except HTTPError as response:
     assert response.code == 422, (response.code, response.read())
     assert response.headers['Access-Control-Allow-Origin'] == 'https://lishu.pinkhc.blog'
 
-source = Path('Sources/lishu_full_dataset/images/laizihou_keshi_p011_001.png')
+source = Path('../Sources/lishu_full_dataset/images/laizihou_keshi_p011_001.png')
 started = perf_counter()
 with urlopen(upload(source.read_bytes()), timeout=120) as response:
     result = json.load(response)
