@@ -10,6 +10,11 @@ from pathlib import Path
 
 from ultralytics import RTDETR
 
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from scripts.detector_training import PolarityRTDETRTrainer
+
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
@@ -53,6 +58,7 @@ def main() -> None:
 
     model = RTDETR(args.model)
     model.train(
+        trainer=PolarityRTDETRTrainer,
         data=str(data_yaml),
         epochs=args.epochs,
         imgsz=args.imgsz,

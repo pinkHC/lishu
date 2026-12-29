@@ -9,10 +9,16 @@ import json
 import math
 import shutil
 import subprocess
+import sys
 import time
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any, cast
+
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from scripts.polarity import apply_polarity
 
 import torch
 import yaml
@@ -116,7 +122,7 @@ class YoloDetectionDataset(Dataset):
             raise FileNotFoundError(f"Missing label file for {image_path}: {label_path}")
 
         with Image.open(image_path) as pil_image:
-            image = pil_image.convert("RGB")
+            image = apply_polarity(pil_image.convert("RGB"))
             width, height = image.size
             image_tensor = F.to_tensor(image)
 

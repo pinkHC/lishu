@@ -42,6 +42,11 @@ def require_lishu_env() -> None:
 
 require_lishu_env()
 
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from scripts.polarity import apply_polarity
+
 import numpy as np  # noqa: E402
 import torch  # noqa: E402
 from PIL import Image  # noqa: E402
@@ -180,7 +185,7 @@ def load_image(path: Path, image_size: int, channels: int) -> torch.Tensor:
         raise ValueError(f"Unsupported channel count: {channels}")
 
     with Image.open(path) as image:
-        image = image.convert("L")
+        image = apply_polarity(image.convert("L"))
         width, height = image.size
         side = max(width, height)
         canvas = Image.new("L", (side, side), color=255)

@@ -6,15 +6,19 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import sys
 from pathlib import Path
 
 from ultralytics import YOLO
-from ultralytics.models.yolo.detect import DetectionTrainer
 
-from predict_lishu_yolo import DEFAULT_DETECTOR_MODEL
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from scripts.detector_training import PolarityTrainer
+from scripts.predict_lishu_yolo import DEFAULT_DETECTOR_MODEL
 
 
-class LishuHeadTrainer(DetectionTrainer):
+class LishuHeadTrainer(PolarityTrainer):
     def get_model(self, cfg=None, weights=None, verbose=True):
         model = super().get_model(cfg, weights, verbose)
         model.end2end = False
@@ -46,7 +50,7 @@ def fingerprint_frozen(model):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--data", type=Path, required=True)
+    parser.add_argument("--data", type=Path, default=Path(__file__).with_name("lishu_head.yaml"))
     parser.add_argument("--weights", type=Path, default=Path(DEFAULT_DETECTOR_MODEL))
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--device", default="0")

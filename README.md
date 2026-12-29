@@ -41,3 +41,13 @@ bash scripts/package_release.sh NEW_VERSION
 The release contains a frontend ZIP, offline Docker images, versioned server configuration (including the frontend), and checksums. Production runs the frontend and API together behind Caddy on the same server. See [the deployment guide](deploy/README.md) for server, DNS, verification, and rollback steps.
 
 The background photograph is [Rubbing of Stele for Shi Chen](https://www.metmuseum.org/art/collection/search/36445), The Metropolitan Museum of Art, object 1992.166.2a–ff (Public Domain). `frontend/assets/shichen-bei.jpg` is the museum's unmodified web image, DP363587; the faded appearance is applied with CSS.
+
+## 训练和推理的底色处理
+
+准备数据时保留图片原有底色。训练、微调、验证和推理通过 `scripts/polarity.py` 的 `apply_polarity(image)` 自动判断底色，目标是白底黑字。整页先判断一次，检测和分类共用该结果。单独读取的字典和通用书法单字在填充与增强前处理。命令行预测的 `--polarity` 默认为 `auto`，也可以指定 `original` 或 `invert` 做对照。
+
+YOLO 检测头微调默认使用 `scripts/lishu_head.yaml`，直接读取 `Sources/lishu_full_dataset_v2/fine_tune_image/` 下的原图和标注。无需提前生成反色副本。训练和验证均在数据加载时处理底色，再做增强。以下示例需要新的输出目录。
+
+```bash
+python -m scripts.finetune_lishu_head --output-dir runs/lishu_head_auto
+```

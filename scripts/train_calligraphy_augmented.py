@@ -20,6 +20,7 @@ from PIL import Image, ImageEnhance
 from torch import nn
 from torch.utils.data import DataLoader, Dataset
 
+from scripts.polarity import apply_polarity
 from scripts.train_calligraphy_baseline import (
     Sample,
     build_model,
@@ -79,7 +80,7 @@ def load_augmented_image(path: Path, image_size: int, channels: int) -> torch.Te
         raise ValueError(f"Unsupported channel count: {channels}")
 
     with Image.open(path) as image:
-        image = image.convert("L")
+        image = apply_polarity(image.convert("L"))
         width, height = image.size
         side = max(width, height)
         canvas = Image.new("L", (side, side), color=255)
