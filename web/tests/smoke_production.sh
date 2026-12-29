@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Exercise the production stack on loopback HTTP; no public DNS or ACME calls.
 set -euo pipefail
-cd "$(dirname "$0")/../web"
+cd "$(dirname "$0")/.."
 override_file="$(mktemp /tmp/lishu-production-smoke.XXXXXX.yaml)"
 cat > "$override_file" <<'YAML'
 services:

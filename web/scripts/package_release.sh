@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Run after local validation. Produces an offline server bundle and frontend ZIP.
 set -euo pipefail
-cd "$(dirname "$0")/../web"
+cd "$(dirname "$0")/.."
 release_version="${1:-$(TZ=Asia/Shanghai date +%Y%m%d-%H%M%S)}"
 if [[ ! "$release_version" =~ ^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$ ]]; then
   echo "Invalid Docker tag: $release_version" >&2
